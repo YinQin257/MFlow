@@ -1,0 +1,64 @@
+mixed-port: 17891
+allow-lan: false
+mode: rule
+log-level: warning
+find-process-mode: always
+external-controller: 127.0.0.1:19091
+secret: TOKEN
+keep-alive-interval: 15
+keep-alive-idle: 30
+tun:
+  mtu: 1500
+  enable: ACTIVE
+  device: M78Flow
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack: [any:53, tcp://any:53]
+dns:
+  enable: ACTIVE
+  ipv6: false
+  enhanced-mode: redir-host
+  nameserver: [223.5.5.5, 119.29.29.29]
+sniffer:
+  enable: true
+  sniff:
+    TLS:
+      ports: [443]
+    HTTP:
+      ports: [80]
+proxies:
+  - {name: M78, type: socks5, server: 127.0.0.1, port: 7890, udp: true}
+rules:
+  - PROCESS-NAME,Nextin.MihomoHost.exe,DIRECT
+  - PROCESS-NAME,NextinAccelerator.exe,DIRECT
+  - PROCESS-NAME,mihomo.exe,DIRECT
+  - PROCESS-NAME,DingTalk.exe,DIRECT
+  - PROCESS-NAME,DingTalkApp.exe,DIRECT
+  - PROCESS-NAME,DingTalkWeb.exe,DIRECT
+  - PROCESS-NAME,WeChat.exe,DIRECT
+  - PROCESS-NAME,Weixin.exe,DIRECT
+  - PROCESS-NAME,WeChatAppEx.exe,DIRECT
+  - PROCESS-NAME,WeChatApp.exe,DIRECT
+  - DOMAIN-SUFFIX,dingtalk.com,DIRECT
+  - DOMAIN-SUFFIX,dingtalk.cn,DIRECT
+  - DOMAIN-SUFFIX,dingding.xin,DIRECT
+  - DOMAIN-SUFFIX,alicdn.com,DIRECT
+  - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+  - DOMAIN-SUFFIX,wechat.com,DIRECT
+  - DOMAIN-SUFFIX,qpic.cn,DIRECT
+  - DOMAIN-SUFFIX,qlogo.cn,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN,localhost,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR6,::1/128,DIRECT,no-resolve
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,chatgpt.com,M78
+  - DOMAIN-SUFFIX,openai.com,M78
+  - DOMAIN-SUFFIX,oaistatic.com,M78
+  - DOMAIN-SUFFIX,oaiusercontent.com,M78
+  - PROCESS-NAME,codex.exe,M78
+  - MATCH,DIRECT

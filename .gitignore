@@ -1,0 +1,15 @@
+/build/
+/dist/
+*.exe
+*.pdb
+*.tsv
+*.log
+*.dat
+*.db
+*.sqlite*
+/config.yaml
+/session-*.yaml
+/Host*.txt
+/App*.txt
+.env*
+.vs/
