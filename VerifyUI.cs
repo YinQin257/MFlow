@@ -26,12 +26,22 @@ partial class Flow{
  data["connections"]=new[]{"codex.exe","DingTalk.exe","Weixin.exe","ChatGPT.exe","msedge.exe","Nextin.MihomoHost.exe"}.Select((p,i)=>new D{{"id",p},{"metadata",new D{{"host",new[]{"chatgpt.com","www.dingtalk.com","weixin.qq.com","cdn.oaistatic.com","www.bing.com","example.com"}[i]},{"process",p},{"destinationPort","443"}}},{"chains",new[]{i%3==0?"M78":"DIRECT"}},{"rule",i%3==0?"DomainSuffix":"ProcessName"},{"rulePayload",i==0?"chatgpt.com":i==3?"oaistatic.com":p},{"upload",44832672/(i*150+1)},{"download",1448728*(i+1)}}).ToArray();
  Render(data);Refresh();
  using(var img=new Bitmap(Width,Height)){DrawToBitmap(img,new Rectangle(0,0,Width,Height));img.Save("build\\preview.png");}
+ processFilter="codex.exe";Render(data);if(table.Items.Count!=1)throw new Exception("process");
+ processFilter="";SortBy(4);Render(data);if(table.Items[0].SubItems[1].Text!="codex.exe")throw new Exception("sort");
+ SortBy(4);Render(data);if(table.Items[0].SubItems[1].Text!="msedge.exe")throw new Exception("asc");
+ SortBy(5);Render(data);if(table.Items[0].SubItems[1].Text!="msedge.exe")throw new Exception("download");
+ if(!KnownProxy("http=127.0.0.1:17891;https=127.0.0.1:17891")||KnownProxy("proxy.example.com:17891"))throw new Exception("proxy");
+ InitDesktop(false);Close();if(Visible||IsDisposed||!tray.Visible)throw new Exception("tray");
+ RestoreFlow();if(!Visible)throw new Exception("restore");quitting=true;Close();
  Console.WriteLine("PASS");
+ try{Console.WriteLine(Latest());}catch(Exception ex){while(ex!=null){Console.WriteLine(ex.Message);ex=ex.InnerException;}Environment.ExitCode=1;}
  }
 }
 class VerifyUI{
  [STAThread] static void Main(){Application.EnableVisualStyles();Flow.RunCheck();}
 }
+
+
 
 
 

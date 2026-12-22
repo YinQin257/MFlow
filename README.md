@@ -4,6 +4,13 @@ Windows x64 桌面分流客户端，支持 TUN 和本机混合代理。通过已
 
 [下载 Windows 安装包](https://github.com/YinQin257/MFlow/releases/latest) · [查看全部版本](https://github.com/YinQin257/MFlow/releases)
 
+## 5.1 新功能
+
+- 按进程名筛选，点击上传、下载表头按字节数降序或升序排列。
+- 启动和每 24 小时查询 GitHub 正式版，发现新版提示前往发布页，不静默执行下载文件。
+- TUN 启动时自动关闭指向本机当前上游或 MFlow 的 Windows 手动代理。其他地址先询问。保留地址，不自动重新启用。
+- 升级前请在托盘右键退出，运行新版安装程序可原位升级。
+
 ## 快速开始
 
 1. 连接上游代理软件，关闭它的 TUN 和 Windows 手动代理，保留本地监听端口。
@@ -22,7 +29,7 @@ Windows x64 桌面分流客户端，支持 TUN 和本机混合代理。通过已
 
 ## 数据与退出
 
-配置保存在 %LOCALAPPDATA%\M78Flow。上游配置使用当前 Windows 用户的 DPAPI 加密。启动时内核配置会短暂包含明文凭据。只连接可信代理，避免上传本地运行目录。切换上游会重启内核并断开当前连接。关闭窗口会停止分流。
+配置保存在 %LOCALAPPDATA%\M78Flow。上游配置使用当前 Windows 用户的 DPAPI 加密。启动时内核配置会短暂包含明文凭据。只连接可信代理，避免上传本地运行目录。切换上游会重启内核并断开当前连接。关闭窗口会收至系统托盘并保持分流，双击托盘图标恢复窗口，右键退出才会停止分流。
 
 ## 构建
 
@@ -34,3 +41,4 @@ Windows x64 桌面分流客户端，支持 TUN 和本机混合代理。通过已
 ```
 
 程序位于 build，安装包位于 dist。v5.0.0 使用 [Mihomo v1.19.33 源码](https://github.com/MetaCubeX/mihomo/tree/v1.19.33)，内核许可证见 [GPLv3](Mihomo-LICENSE.txt)。安装程序使用 [Inno Setup 中文翻译](https://github.com/jrsoftware/issrc/blob/is-6_3_1/Files/Languages/Unofficial/ChineseSimplified.isl)。
+

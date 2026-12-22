@@ -13,12 +13,13 @@ partial class Flow{
  l.SetBounds(x,y,w,h);parent.Controls.Add(l);return l;
  }
  void Dashboard(){
- Text="MFlow 5   ·   连接监视器";MinimumSize=new Size(1080,590);ClientSize=new Size(1170,714);
+ Text="MFlow 5.1   ·   连接监视器";MinimumSize=new Size(1080,590);ClientSize=new Size(1170,714);
  BackColor=Color.FromArgb(242,245,251);ForeColor=ink;DoubleBuffered=true;
  var bar=new Panel{Dock=DockStyle.Top,Height=80,BackColor=Color.FromArgb(23,26,61)};
  Controls.Add(bar);
  bar.Controls.Add(new PictureBox{Image=Icon.ToBitmap(),Left=22,Top=18,Width=44,Height=44,SizeMode=PictureBoxSizeMode.Zoom});
- Caption(bar,"MFlow",80,7,220,36,16,Color.White,true);
+ Caption(bar,"MFlow",80,7,105,36,16,Color.White,true);
+ var update=new Button{Text="检查更新",Left=197,Top=10,Width=94,Height=30,FlatStyle=FlatStyle.Flat,ForeColor=Color.White};update.Click+=(s,e)=>Updates(true);bar.Controls.Add(update);
  bar.Controls.Add(state);state.SetBounds(81,43,640,26);state.ForeColor=Color.FromArgb(191,208,247);state.Font=new Font(Font.FontFamily,9);
  string[] names={"启动 TUN 分流","仅本机代理","停止","规则","Codex 诊断","系统代理设置","命中规则说明"};
  int[] widths={148,122,78,106,116,127,112};
@@ -45,8 +46,8 @@ partial class Flow{
  summary.SetBounds(634,96,ClientSize.Width-648,30);summary.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;summary.TextAlign=ContentAlignment.MiddleRight;summary.ForeColor=muted;summary.Font=new Font(Font.FontFamily,9);
  Caption(this,"活动连接",24,244,112,37,13,ink,true);
  route.DropDownStyle=ComboBoxStyle.DropDownList;route.Items.AddRange(new[]{"全部出口","仅直连","仅代理"});route.SelectedIndex=0;route.SetBounds(145,249,116,32);Controls.Add(route);
- showCore.SetBounds(286,247,220,31);showCore.ForeColor=muted;
- var hint=Caption(this,"搜索进程、目标或规则",ClientSize.Width-476,245,164,33,9,muted,false);hint.Anchor=AnchorStyles.Top|AnchorStyles.Right;
+ InitFilters();showCore.SetBounds(274,247,182,31);showCore.ForeColor=muted;
+ var hint=Caption(this,"搜索",ClientSize.Width-368,245,52,33,9,muted,false);hint.Anchor=AnchorStyles.Top|AnchorStyles.Right;
  query.SetBounds(ClientSize.Width-308,248,284,30);query.Anchor=AnchorStyles.Top|AnchorStyles.Right;
  table.SetBounds(24,290,ClientSize.Width-48,ClientSize.Height-342);table.Font=new Font(Font.FontFamily,10);
  table.SmallImageList=new ImageList{ImageSize=new Size(1,32)};
@@ -63,9 +64,10 @@ partial class Flow{
  Action refresh=()=>{try{Read();}catch(Exception ex){state.Text=ex.Message;}};
  route.SelectedIndexChanged+=(s,e)=>refresh();
  query.TextChanged+=(s,e)=>{if(core!=null)refresh();};
- Caption(this,"右键设置分流或复制字段      Ctrl+A 全选      Ctrl+C 复制      ·      关闭窗口停止分流",24,ClientSize.Height-45,900,35,9,muted,false).Anchor=AnchorStyles.Left|AnchorStyles.Bottom;
+ Caption(this,"右键设置分流或复制字段      Ctrl+A 全选      Ctrl+C 复制      ·      关闭窗口收至托盘，右键托盘退出",24,ClientSize.Height-45,900,35,9,muted,false).Anchor=AnchorStyles.Left|AnchorStyles.Bottom;
  }
 }
+
 
 
 

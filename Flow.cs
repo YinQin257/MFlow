@@ -36,7 +36,7 @@ partial class Flow:Form{
  void Start(bool active){
  Stop();
  if(active&&Adapter("Nextin"))throw new Exception("请先关闭 M78 虚拟网卡，保持节点连接。");
- if(active&&SystemProxy())throw new Exception("请先关闭 Windows 手动代理，避免应用绕过分流。");
+
  if(upstream.Local()&&!Port(upstream.Port))throw new Exception("请先连接上游代理，检查端口 "+upstream.Port);
  if(Port(testing?17991:17891)||Port(testing?19191:19091))throw new Exception("端口已占用，请先停止旧版分流。");
  tun=active;
@@ -50,7 +50,8 @@ partial class Flow:Form{
  for(int i=0;i<60&&!core.HasExited;i++){
  System.Threading.Thread.Sleep(100);
  try{Api("version");}catch{continue;}
- if(!active||Adapter("M78Flow"))return;
+ if(!active)return;
+ if(Adapter("M78Flow")){try{ClearProxy(true);}catch{Stop();throw;}return;}
  }
  }finally{if(File.Exists(runtime))File.Delete(runtime);}
  Stop();throw new Exception("启动失败，请检查内核路径、管理员权限和规则文件。");
@@ -71,7 +72,7 @@ partial class Flow:Form{
  try{Clipboard.SetText(value);}catch(Exception ex){MessageBox.Show("复制失败，请重试。"+ex.Message);}
  }
  void Read(){
- if(core!=null&&(core.HasExited||(tun&&Adapter("Nextin"))))Stop();
+ if(core!=null&&(core.HasExited||(tun&&Adapter("Nextin")))){Stop();ClearProxy(false);}
  bool old=Adapter("Nextin");
  state.Text=(core==null?"已停止":tun?"TUN 分流":"本机代理 127.0.0.1:17891")+"     /     "+upstream.Name+" · "+upstream.Port+(!upstream.Local()?" 远程":Port(upstream.Port)?" 已监听":" 未监听")+"     /     "+(old?"原 TUN 开启，直连可能被再次接管":SystemProxy()?"系统代理开启，应用可能绕过分流":"请关闭其他 TUN");
  if(core==null)return;
@@ -80,6 +81,7 @@ partial class Flow:Form{
  }
  void Render(Dictionary<string,object> data){
  int direct=0,proxy=0,hidden=0;
+ var names=new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
  var rows=new List<ListViewItem>();
  foreach(Dictionary<string,object> c in (System.Collections.IEnumerable)data["connections"]??new object[0]){
  var m=(Dictionary<string,object>)c["metadata"];
@@ -88,12 +90,16 @@ partial class Flow:Form{
  string host=Field(m,"host");if(host=="")host=Field(m,"destinationIP");
  string proc=Field(m,"process");if(proc=="")proc=Path.GetFileName(Field(m,"processPath"));
  if(!showCore.Checked&&(Background(proc)||(owner!=""&&proc.Equals(owner,StringComparison.OrdinalIgnoreCase)))){hidden++;continue;}
+ if(proc!="")names.Add(proc);
+ if(processFilter!=""&&!String.Equals(proc,processFilter,StringComparison.OrdinalIgnoreCase))continue;
  string[] fields={d?"直连":"代理 "+(chain=="M78"?upstream.Name:chain),proc,host+":"+Field(m,"destinationPort"),(Field(c,"rule")+" "+Field(c,"rulePayload")).Trim(),FormatBytes(c["upload"]),FormatBytes(c["download"])};
  if(String.Join(" ",fields).IndexOf(query.Text,StringComparison.OrdinalIgnoreCase)<0)continue;
  if(route.SelectedIndex==(d?2:1))continue;
  if(d)direct++;else proxy++;
- rows.Add(new ListViewItem(fields){Tag=new[]{host,proc,Field(c,"id")},ToolTipText=String.Join("   ",fields),ForeColor=d?green:blue});
+ rows.Add(new ListViewItem(fields){Tag=new[]{host,proc,Field(c,"id"),Field(c,"upload"),Field(c,"download")},ToolTipText=String.Join("   ",fields),ForeColor=d?green:blue});
  }
+ ProcessChoices(names);
+ if(sortColumn>=4){Func<ListViewItem,long> size=r=>long.Parse(((string[])r.Tag)[sortColumn-1]);rows=(descending?rows.OrderByDescending(size):rows.OrderBy(size)).ThenBy(r=>((string[])r.Tag)[2]).ToList();}
  var selected=new HashSet<string>(table.SelectedItems.Cast<ListViewItem>().Select(x=>((string[])x.Tag)[2]));
  int top=table.TopItem==null?0:table.TopItem.Index;
  table.BeginUpdate();table.Items.Clear();table.Items.AddRange(rows.ToArray());
@@ -139,7 +145,7 @@ partial class Flow:Form{
  };
 
  LoadProfiles();Dashboard();Stop();Read();
- var timer=new Timer{Interval=1200};timer.Tick+=(s,e)=>{if(paused)return;try{Read();}catch(Exception ex){state.Text=ex.Message;}};timer.Start();
+ var timer=new Timer{Interval=1200};timer.Tick+=(s,e)=>{if(paused)return;try{if(!Visible&&core!=null&&!core.HasExited&&!Adapter("Nextin"))return;Read();}catch(Exception ex){state.Text=ex.Message;}};timer.Start();
  }
  void Test(){
  testing=true;dir=Path.Combine(dir,"test-"+Guid.NewGuid().ToString("N"));Start(false);int step=0;
@@ -161,9 +167,10 @@ partial class Flow:Form{
  }
  [STAThread] static void Main(string[] args){
  Application.EnableVisualStyles();
- var f=new Flow();try{if(args.Contains("test"))f.Test();else Application.Run(f);}catch(Exception ex){MessageBox.Show(ex.Message,"MFlow");}finally{f.Stop();}
+ var f=new Flow();try{if(args.Contains("test"))f.Test();else {f.InitDesktop(args.Contains("--resume-tun"));Application.Run(f);}}catch(Exception ex){MessageBox.Show(ex.Message,"MFlow");}finally{f.Stop();}
  }
 }
+
 
 
 

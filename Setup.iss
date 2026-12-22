@@ -1,7 +1,7 @@
 [Setup]
 AppId=M78Flow.Desktop
 AppName=MFlow
-AppVersion=5.0.0
+AppVersion=5.1.0
 DefaultDirName={autopf}\MFlow
 DefaultGroupName=MFlow
 DisableProgramGroupPage=yes
@@ -12,7 +12,7 @@ PrivilegesRequiredOverridesAllowed=commandline
 SetupIconFile=Flow.ico
 UninstallDisplayIcon={app}\MFlow.exe
 OutputDir=dist
-OutputBaseFilename=MFlow-5.0.0-Setup-x64
+OutputBaseFilename=MFlow-5.1.0-Setup-x64
 WizardStyle=modern
 Compression=lzma2/fast
 SolidCompression=yes
@@ -32,4 +32,5 @@ Name: "{group}\MFlow"; Filename: "{app}\MFlow.exe"
 Name: "{autodesktop}\MFlow"; Filename: "{app}\MFlow.exe"; Tasks: desktop
 [Run]
 Filename: "{app}\MFlow.exe"; Description: "启动 MFlow（请先退出旧版）"; Flags: postinstall nowait skipifsilent unchecked
+
 
